@@ -5,6 +5,9 @@ const FolderGalleryManager = {
   activeFilter: 'ALL',
   searchQuery: '',
   selectedFolderItem: null,
+  currentFolderPhotos: [],
+  lightboxIndex: 0,
+
 
   setMasterList(list) {
     this.masterList = Array.isArray(list) ? list : [];
@@ -161,20 +164,29 @@ const FolderGalleryManager = {
         return;
       }
 
+            this.currentFolderPhotos = data.photos;
+      item.fotoTerkumpul = data.photos.length;
+      item.statusSpj = item.fotoTerkumpul >= item.targetFoto && item.targetFoto > 0 ? 'Lengkap' : 'Belum Lengkap';
+      this.renderList();
+
       bodyEl.innerHTML = `
         <div class="grid grid-cols-2 gap-2.5">
           ${data.photos
             .map(
-              p => `
-              <a href="${p.viewUrl}" target="_blank" rel="noopener" class="block group border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
-                <div class="aspect-video bg-slate-200 overflow-hidden">
+              (p, idx) => `
+              <button
+                type="button"
+                onclick="FolderGalleryManager.openLightbox(${idx})"
+                class="text-left block group border border-slate-200 hover:border-blue-400 rounded-xl overflow-hidden bg-slate-50 transition-all"
+              >
+                <div class="aspect-video bg-slate-200 overflow-hidden relative">
                   <img src="${p.thumbnailUrl}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 </div>
                 <div class="p-2">
                   <p class="text-[10px] font-mono text-slate-700 truncate">${p.name}</p>
                   <p class="text-[10px] text-slate-400 mt-0.5">${p.sizeKb} KB • ${p.createdAt}</p>
                 </div>
-              </a>
+              </button>
             `
             )
             .join('')}
@@ -182,6 +194,44 @@ const FolderGalleryManager = {
       `;
     } catch (err) {
       bodyEl.innerHTML = `<p class="text-xs text-center text-red-600 py-6">Gagal memuat isi folder: ${err.message}</p>`;
+    }
+  },
+
+  openLightbox(index) {
+    if (!this.currentFolderPhotos || this.currentFolderPhotos.length === 0) return;
+    this.lightboxIndex = index;
+    this.updateLightboxView();
+    document.getElementById('modal-gallery-lightbox').classList.remove('hidden');
+    if (window.lucide) lucide.createIcons();
+  },
+
+  stepLightbox(delta) {
+    const total = this.currentFolderPhotos.length;
+    if (total === 0) return;
+    this.lightboxIndex = (this.lightboxIndex + delta + total) % total;
+    this.updateLightboxView();
+  },
+
+  updateLightboxView() {
+    const total = this.currentFolderPhotos.length;
+    const photo = this.currentFolderPhotos[this.lightboxIndex];
+    if (!photo) return;
+
+    const highResUrl = `https://drive.google.com/thumbnail?id=${photo.id}&sz=w1600`;
+    document.getElementById('lightbox-img').src = highResUrl;
+    document.getElementById('lightbox-counter').textContent = `Foto ${this.lightboxIndex + 1} dari ${total}`;
+    document.getElementById('lightbox-filename').textContent = photo.name;
+    document.getElementById('lightbox-meta').textContent = `${photo.sizeKb} KB • Diunggah ${photo.createdAt}`;
+    document.getElementById('lightbox-drive-link').href = photo.viewUrl;
+
+    const prevBtn = document.getElementById('btn-lightbox-prev');
+    const nextBtn = document.getElementById('btn-lightbox-next');
+    if (total <= 1) {
+      prevBtn.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+    } else {
+      prevBtn.classList.remove('hidden');
+      nextBtn.classList.remove('hidden');
     }
   }
 };
