@@ -97,19 +97,35 @@ const App = {
     if (window.lucide) lucide.createIcons();
   },
 
+    showToast(message, isError = false) {
+    const toast = document.getElementById('toast-banner');
+    if (!toast) return;
+
+    toast.textContent = message;
+    toast.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-3.5 py-2.5 rounded-xl text-white text-xs font-medium shadow-lg text-center transition-all ${
+      isError ? 'bg-red-700' : 'bg-slate-900'
+    }`;
+
+    clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 2600);
+  },
+
   async refreshMasterFromServer(showSpin = true) {
     const user = AuthManager.getSessionUser();
     if (!user) return;
 
-        const syncIcon = document.querySelector('#btn-sync-master i');
+    const syncBtn = document.getElementById('btn-sync-master');
+    const syncIcon = document.querySelector('#btn-sync-master svg, #btn-sync-master i');
     if (showSpin) {
+      if (syncBtn) syncBtn.disabled = true;
       if (syncIcon) syncIcon.classList.add('is-spinning');
       FolderGalleryManager.clearAllFolderCache();
     }
 
     try {
-
-      const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=getInitData&pin=${encodeURIComponent(user.pin)}`;
+      const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=getInitData&pin=${encodeURIComponent(user.pin)}&_t=${Date.now()}`;
       const res = await fetch(url);
       const data = await res.json();
 
@@ -119,13 +135,22 @@ const App = {
         document.getElementById('badge-tahun').textContent = data.config.tahunAnggaran;
         FolderGalleryManager.setMasterList(data.masterKegiatan);
         this.populateKegiatanDropdown();
+        if (showSpin) {
+          this.showToast(`Data RKAS & folder disegarkan (${data.masterKegiatan.length} item)`);
+        }
+      } else if (showSpin) {
+        this.showToast(data.message || 'Gagal menyegarkan data', true);
       }
     } catch (e) {
-      // Gunakan cache lokal jika sedang offline
+      if (showSpin) {
+        this.showToast('Tidak dapat terhubung ke server (mode offline)', true);
+      }
     } finally {
+      if (syncBtn) syncBtn.disabled = false;
       if (syncIcon) syncIcon.classList.remove('is-spinning');
     }
   },
+
 
   populateKegiatanDropdown() {
     const select = document.getElementById('select-kegiatan');
