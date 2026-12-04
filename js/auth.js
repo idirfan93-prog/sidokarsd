@@ -10,15 +10,22 @@ const AuthManager = {
     }
   },
 
-  saveSession(user, schoolConfig, masterList) {
+    saveSession(user, schoolConfig, masterList) {
     localStorage.setItem(APP_CONFIG.STORAGE_KEYS.SESSION_USER, JSON.stringify(user));
     if (schoolConfig) {
       localStorage.setItem(APP_CONFIG.STORAGE_KEYS.SCHOOL_CONFIG, JSON.stringify(schoolConfig));
     }
     if (Array.isArray(masterList)) {
       localStorage.setItem(APP_CONFIG.STORAGE_KEYS.MASTER_CACHE, JSON.stringify(masterList));
+      sessionStorage.setItem(APP_CONFIG.STORAGE_KEYS.MASTER_SYNC_AT, String(Date.now()));
     }
   },
+
+  isMasterCacheFresh() {
+    const lastSync = Number(sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.MASTER_SYNC_AT)) || 0;
+    return Date.now() - lastSync < APP_CONFIG.CACHE_TTL_MS;
+  },
+
 
   getCachedSchoolConfig() {
     try {
