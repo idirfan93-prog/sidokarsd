@@ -2,7 +2,7 @@
 
 const APP_CONFIG = {
   // GANTI URL DI BAWAH INI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
-  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID_ANDA_DI_SINI/exec',
+  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbwSrV1nEuv4luUuLowThYmOWHpDQF4IJK3wmNXn1Ned4aU9STHm-G8bLt3-sr8ztWpUNQ/exec',
 
   // Pengaturan Kompresi Gambar Client-Side
   MAX_IMAGE_WIDTH: 1600,
