@@ -18,11 +18,49 @@ const CameraQueueManager = {
     this.render();
   },
 
-  getItems() {
+    getItems() {
     return this.queue;
   },
 
+  async downloadAllToGallery() {
+    if (this.queue.length === 0) return;
+
+    const tanggal = document.getElementById('input-tanggal')?.value || '2026-01-01';
+    const selectEl = document.getElementById('select-kegiatan');
+    const customEl = document.getElementById('input-custom-kegiatan');
+    const rawKegiatan =
+      customEl && !customEl.classList.contains('hidden') && customEl.value.trim()
+        ? customEl.value.trim()
+        : selectEl?.value || 'Dokumentasi-BOSP';
+
+    const cleanKegiatan = rawKegiatan
+      .replace(/[\/\\:*?"<>|]/g, '')
+      .replace(/\s+/g, '-')
+      .substring(0, 40);
+
+    if (typeof App !== 'undefined' && App.showToast) {
+      App.showToast(`Mengunduh ${this.queue.length} foto ke galeri HP...`);
+    }
+
+    for (let i = 0; i < this.queue.length; i++) {
+      const seq = String(i + 1).padStart(2, '0');
+      const filename = `${tanggal}_SiDokar_${cleanKegiatan}_${seq}.jpg`;
+
+      const link = document.createElement('a');
+      link.href = this.queue[i].dataUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      if (i < this.queue.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 400));
+      }
+    }
+  },
+
   render() {
+
     const emptyBox = document.getElementById('photo-queue-empty');
     const wrapper = document.getElementById('photo-queue-wrapper');
     const grid = document.getElementById('photo-queue-grid');
