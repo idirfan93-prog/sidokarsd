@@ -529,11 +529,23 @@ const App = {
     });
     document.getElementById('btn-cancel-append').addEventListener('click', () => this.clearAppendMode());
 
-    // Modal Pratinjau Foto
+        // Modal Pratinjau Foto
     document.getElementById('btn-close-photo-preview').addEventListener('click', () => {
       document.getElementById('modal-photo-preview').classList.add('hidden');
     });
+
+    // Modal Lightbox Galeri Folder
+    document.getElementById('btn-close-lightbox').addEventListener('click', () => {
+      document.getElementById('modal-gallery-lightbox').classList.add('hidden');
+    });
+    document.getElementById('btn-lightbox-prev').addEventListener('click', () => {
+      FolderGalleryManager.stepLightbox(-1);
+    });
+    document.getElementById('btn-lightbox-next').addEventListener('click', () => {
+      FolderGalleryManager.stepLightbox(1);
+    });
   }
 };
+
 
 document.addEventListener('DOMContentLoaded', () => App.init());
