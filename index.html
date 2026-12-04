@@ -147,66 +147,12 @@
         </button>
       </div>
 
-      <!-- 1. ZONA KAMERA UTAMA (PALING ATAS / CAMERA-FIRST) -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+            <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Ambil / Pilih Foto</span>
-          <span id="compression-badge" class="hidden text-[11px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
-            Hemat 0%
-          </span>
-        </div>
-
-        <!-- Input File Tersembunyi -->
-        <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden" />
-        <input type="file" id="input-gallery" accept="image/*" multiple class="hidden" />
-
-        <!-- Tombol Aksi Kamera & Galeri -->
-        <div class="grid grid-cols-5 gap-2.5">
-          <button
-            type="button"
-            id="btn-open-camera"
-            class="col-span-3 min-h-[54px] bg-blue-900 hover:bg-blue-800 active:scale-[0.98] text-white rounded-xl px-4 py-3 flex items-center justify-center gap-2.5 font-semibold text-sm shadow-xs transition-all"
-          >
-            <i data-lucide="camera" class="w-5 h-5 shrink-0"></i>
-            <span>Jepret Kamera</span>
-          </button>
-
-          <button
-            type="button"
-            id="btn-open-gallery"
-            class="col-span-2 min-h-[54px] bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 border border-slate-300 rounded-xl px-3 py-3 flex items-center justify-center gap-2 font-semibold text-xs transition-all"
-          >
-            <i data-lucide="images" class="w-4 h-4 shrink-0"></i>
-            <span>Galeri</span>
-          </button>
-        </div>
-
-        <!-- Antrean Thumbnail Foto Terkompresi -->
-        <div id="photo-queue-empty" class="border border-dashed border-slate-200 rounded-xl py-6 px-4 text-center">
-          <i data-lucide="image-plus" class="w-6 h-6 text-slate-400 mx-auto mb-1.5"></i>
-          <p class="text-xs font-medium text-slate-600">Belum ada foto dalam antrean</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Foto otomatis dikompresi ke ±200 KB sebelum dikirim</p>
-        </div>
-
-        <div id="photo-queue-wrapper" class="hidden space-y-2.5">
-          <div class="flex items-center justify-between text-xs">
-            <span id="queue-count-label" class="font-semibold text-slate-700">0 foto siap unggah</span>
-            <button type="button" id="btn-clear-queue" class="text-red-600 hover:underline font-medium text-[11px]">
-              Hapus Semua
-            </button>
-          </div>
-          <div id="photo-queue-grid" class="grid grid-cols-3 gap-2"></div>
-        </div>
-      </section>
-
-      <!-- 2. PENGATURAN DOKUMENTASI & WATERMARK (DI BAWAH KAMERA) -->
-      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Detail Kegiatan & Watermark</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Detail Kegiatan</span>
           <span class="text-[11px] text-slate-400">Sinkron RKAS</span>
         </div>
 
-        <!-- Jenis Dokumentasi: Kegiatan vs Barang -->
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
@@ -226,7 +172,6 @@
           </button>
         </div>
 
-        <!-- Pilihan Kegiatan dari Master RKAS -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label for="select-kegiatan" class="text-xs font-semibold text-slate-700">Nama Kegiatan / Belanja (RKAS)</label>
@@ -250,7 +195,6 @@
           />
         </div>
 
-        <!-- Tag Kondisi Khusus Mode Barang / Sarpras -->
         <div id="barang-tags-wrapper" class="hidden space-y-1.5">
           <label class="block text-xs font-semibold text-slate-700">Label Jenis Bukti Barang</label>
           <div class="flex flex-wrap gap-1.5">
@@ -261,7 +205,6 @@
           </div>
         </div>
 
-        <!-- Tanggal & Keterangan Lokasi/Detail -->
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label for="input-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
@@ -281,11 +224,73 @@
             />
           </div>
         </div>
+      </section>
 
-        <!-- Kontrol Centang Watermark Opsional -->
-        <div class="pt-2 border-t border-slate-100 space-y-2">
-          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Opsi Stempel Foto (Watermark)</span>
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Ambil / Pilih Foto</span>
+          <span id="compression-badge" class="hidden text-[11px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            Hemat 0%
+          </span>
+        </div>
 
+        <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="input-gallery" accept="image/*" multiple class="hidden" />
+
+        <div class="grid grid-cols-5 gap-2.5">
+          <button
+            type="button"
+            id="btn-open-camera"
+            class="col-span-3 min-h-[54px] bg-blue-900 hover:bg-blue-800 active:scale-[0.98] text-white rounded-xl px-4 py-3 flex items-center justify-center gap-2.5 font-semibold text-sm shadow-xs transition-all"
+          >
+            <i data-lucide="camera" class="w-5 h-5 shrink-0"></i>
+            <span>Jepret Kamera</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-gallery"
+            class="col-span-2 min-h-[54px] bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 border border-slate-300 rounded-xl px-3 py-3 flex items-center justify-center gap-2 font-semibold text-xs transition-all"
+          >
+            <i data-lucide="images" class="w-4 h-4 shrink-0"></i>
+            <span>Galeri</span>
+          </button>
+        </div>
+
+        <div id="photo-queue-empty" class="border border-dashed border-slate-200 rounded-xl py-6 px-4 text-center">
+          <i data-lucide="image-plus" class="w-6 h-6 text-slate-400 mx-auto mb-1.5"></i>
+          <p class="text-xs font-medium text-slate-600">Belum ada foto dalam antrean</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Foto otomatis dikompresi ke ±200 KB sebelum dikirim</p>
+        </div>
+
+        <div id="photo-queue-wrapper" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span id="queue-count-label" class="font-semibold text-slate-700 truncate">0 foto siap unggah</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="btn-download-queue"
+                class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 font-semibold text-[11px] flex items-center gap-1"
+              >
+                <i data-lucide="download" class="w-3 h-3"></i>
+                <span>Unduh Galeri</span>
+              </button>
+              <button type="button" id="btn-clear-queue" class="text-red-600 hover:underline font-medium text-[11px]">
+                Hapus
+              </button>
+            </div>
+          </div>
+          <div id="photo-queue-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">3. Watermark & Tujuan</span>
+          <span class="text-[11px] text-slate-400">Opsional</span>
+        </div>
+
+        <div class="space-y-2">
           <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
             <input type="checkbox" id="chk-watermark-text" class="mt-0.5 w-4 h-4 rounded text-blue-900 focus:ring-blue-800" />
             <div class="min-w-0">
@@ -303,7 +308,6 @@
           </label>
         </div>
 
-        <!-- Pratinjau Jalur Folder Tujuan -->
         <div class="bg-slate-900 text-slate-200 rounded-xl p-3 space-y-1">
           <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
             <span>Tujuan Folder Google Drive</span>
@@ -315,8 +319,11 @@
         </div>
       </section>
 
-      <!-- 3. IDENTITAS PENGUNGGAH (TERKUNCI DARI PIN) & SUMBER DANA -->
       <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">4. Identitas & Sumber Dana</span>
+        </div>
+
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pengunggah Terverifikasi</span>
@@ -418,13 +425,22 @@
         <!-- Isi foto folder dirender lewat JS -->
       </div>
 
-      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+            <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-download-all-folder"
+          title="Unduh semua foto ke galeri HP"
+          class="px-3 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-xs font-semibold text-emerald-800 flex items-center justify-center gap-1.5 shrink-0"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Unduh Semua</span>
+        </button>
         <a
           id="btn-open-drive-external"
           href="#"
           target="_blank"
           rel="noopener"
-          class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 shrink-0"
+          class="px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center justify-center gap-1 shrink-0"
         >
           <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           <span>Drive</span>
@@ -432,18 +448,15 @@
         <button
           type="button"
           id="btn-append-to-folder"
-          class="flex-1 py-2.5 px-4 rounded-xl bg-blue-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+          class="flex-1 py-2.5 px-3 rounded-xl bg-blue-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5 min-w-0"
         >
-          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-          <span>Tambah Foto ke Folder Ini</span>
+          <i data-lucide="camera" class="w-3.5 h-3.5 shrink-0"></i>
+          <span class="truncate">Tambah Foto</span>
         </button>
       </div>
     </div>
   </div>
 
-    <!-- =========================================================
-       MODAL PRATINJAU HASIL WATERMARK SATU FOTO
-  ========================================================= -->
   <div id="modal-photo-preview" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col justify-between p-4">
     <div class="flex items-center justify-between text-white">
       <span id="preview-photo-info" class="text-xs font-mono">Pratinjau Hasil Kompresi</span>
@@ -457,20 +470,25 @@
     <p class="text-center text-[11px] text-slate-300">Tampilan ini adalah hasil akhir yang akan disimpan ke Google Drive</p>
   </div>
 
-  <!-- =========================================================
-       MODAL LIGHTBOX GALERI FOLDER (GESER FOTO DI DALAM APP)
-  ========================================================= -->
   <div id="modal-gallery-lightbox" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex flex-col justify-between p-4">
-    <div class="flex items-center justify-between gap-3 text-white">
+    <div class="flex items-center justify-between gap-2 text-white">
       <div class="min-w-0">
         <span id="lightbox-counter" class="text-[11px] font-mono text-blue-300">1 / 1</span>
         <p id="lightbox-filename" class="text-xs font-mono text-slate-200 truncate">-</p>
       </div>
-            <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="btn-lightbox-download"
+          class="h-9 px-3 rounded-full bg-emerald-600/90 hover:bg-emerald-600 active:scale-95 flex items-center justify-center gap-1 text-white text-xs font-semibold"
+        >
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Unduh</span>
+        </button>
         <button
           type="button"
           id="btn-lightbox-delete"
-          class="h-9 px-3 rounded-full bg-red-600/90 hover:bg-red-600 active:scale-95 flex items-center justify-center gap-1.5 text-white text-xs font-semibold"
+          class="h-9 px-3 rounded-full bg-red-600/90 hover:bg-red-600 active:scale-95 flex items-center justify-center gap-1 text-white text-xs font-semibold"
         >
           <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           <span>Hapus</span>
@@ -483,8 +501,8 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
     </div>
+
 
     <div class="relative my-auto flex items-center justify-center overflow-hidden">
       <button
