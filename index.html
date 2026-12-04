@@ -441,7 +441,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
+    <!-- =========================================================
        MODAL PRATINJAU HASIL WATERMARK SATU FOTO
   ========================================================= -->
   <div id="modal-photo-preview" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col justify-between p-4">
@@ -457,8 +457,72 @@
     <p class="text-center text-[11px] text-slate-300">Tampilan ini adalah hasil akhir yang akan disimpan ke Google Drive</p>
   </div>
 
+  <!-- =========================================================
+       MODAL LIGHTBOX GALERI FOLDER (GESER FOTO DI DALAM APP)
+  ========================================================= -->
+  <div id="modal-gallery-lightbox" class="hidden fixed inset-0 z-[60] bg-slate-950/95 flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between gap-3 text-white">
+      <div class="min-w-0">
+        <span id="lightbox-counter" class="text-[11px] font-mono text-blue-300">1 / 1</span>
+        <p id="lightbox-filename" class="text-xs font-mono text-slate-200 truncate">-</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <a
+          id="lightbox-drive-link"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          title="Buka di Google Drive"
+          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"
+        >
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+        </a>
+        <button
+          type="button"
+          id="btn-close-lightbox"
+          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="relative my-auto flex items-center justify-center overflow-hidden">
+      <button
+        type="button"
+        id="btn-lightbox-prev"
+        aria-label="Foto sebelumnya"
+        class="absolute left-1 z-10 w-10 h-10 rounded-full bg-slate-900/75 border border-white/20 text-white flex items-center justify-center active:scale-95"
+      >
+        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+      </button>
+
+      <img
+        id="lightbox-img"
+        src=""
+        alt="Foto Dokumentasi"
+        class="max-h-[74vh] max-w-full rounded-xl border border-white/15 object-contain select-none"
+      />
+
+      <button
+        type="button"
+        id="btn-lightbox-next"
+        aria-label="Foto berikutnya"
+        class="absolute right-1 z-10 w-10 h-10 rounded-full bg-slate-900/75 border border-white/20 text-white flex items-center justify-center active:scale-95"
+      >
+        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <div class="text-center space-y-0.5">
+      <p id="lightbox-meta" class="text-[11px] font-mono text-slate-300">-</p>
+      <p class="text-[10px] text-slate-400">Gunakan tombol panah kiri/kanan untuk melihat foto lainnya</p>
+    </div>
+  </div>
+
   <!-- Wadah Tersembunyi untuk Render QR Code -->
   <div id="hidden-qrcode-box" class="hidden"></div>
+
 
   <!-- =========================================================
        MODUL JAVASCRIPT TERPISAH
