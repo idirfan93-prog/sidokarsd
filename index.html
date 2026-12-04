@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SiDokar BOSP — Dokumentasi & Inventaris</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Lucide Icons & QRCode Generator -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="bg-slate-100 text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- =========================================================
+       GERBANG AUTENTIKASI PIN PERSONAL
+  ========================================================= -->
+  <section id="auth-gate" class="min-h-screen flex flex-col justify-center px-5 py-8 max-w-md mx-auto">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-blue-900 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="camera" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold tracking-tight text-slate-900">SiDokar BOSP</h1>
+          <p class="text-xs text-slate-500">Dokumentasi Kegiatan & Belanja Sekolah</p>
+        </div>
+      </div>
+
+      <form id="pin-form" class="space-y-4">
+        <div>
+          <label for="pin-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+            Masukkan PIN Personal Anda
+          </label>
+          <input
+            type="password"
+            id="pin-input"
+            inputmode="numeric"
+            autocomplete="off"
+            maxlength="8"
+            placeholder="••••"
+            required
+            class="w-full px-4 py-3.5 text-center text-xl font-mono font-semibold tracking-[0.4em] bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
+          />
+        </div>
+
+        <p id="auth-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+
+        <button
+          type="submit"
+          id="btn-verify-pin"
+          class="w-full min-h-[46px] bg-blue-900 hover:bg-blue-800 active:scale-[0.99] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-all"
+        >
+          <span>Masuk ke Aplikasi</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Terhubung Google Drive & Sheets</span>
+        <span class="font-mono">PWA v2.0</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       APLIKASI UTAMA (SETELAH PIN TERVERIFIKASI)
+  ========================================================= -->
+  <div id="main-app" class="hidden min-h-screen max-w-md mx-auto bg-slate-50 border-x border-slate-200 flex flex-col pb-24">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-blue-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-sm font-bold text-slate-900 truncate">SiDokar BOSP</h1>
+              <span id="badge-tahun" class="px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-blue-50 text-blue-900 border border-blue-200 rounded">2026</span>
+            </div>
+            <p id="header-school-name" class="text-[11px] text-slate-500 truncate">Memuat data sekolah...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="gps-pill" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+            <span id="gps-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+            <span id="gps-text">GPS...</span>
+          </span>
+          <button
+            type="button"
+            id="btn-sync-master"
+            title="Segarkan Data RKAS"
+            class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigasi Tab Utama -->
+      <nav class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3">
+        <button
+          type="button"
+          data-tab="capture"
+          class="tab-btn active-tab py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+        >
+          <i data-lucide="aperture" class="w-3.5 h-3.5"></i>
+          <span>Ambil Foto</span>
+        </button>
+        <button
+          type="button"
+          data-tab="folders"
+          class="tab-btn py-2 px-3 rounded-lg text-xs font-semibold text-slate-600 flex items-center justify-center gap-1.5 transition-all"
+        >
+          <i data-lucide="folder-check" class="w-3.5 h-3.5"></i>
+          <span>Cek Folder SPJ</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         TAB 1: CAMERA-FIRST & PENGATURAN DOKUMENTASI
+    ========================================================= -->
+    <main id="view-capture" class="p-4 space-y-4 flex-1">
+
+      <!-- Banner Tambah Foto Susulan (Muncul jika dipilih dari Tab Cek Folder) -->
+      <div id="append-mode-banner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <p class="text-[11px] font-semibold text-amber-900 uppercase tracking-wide">Mode Tambah Foto Susulan</p>
+          <p id="append-mode-title" class="text-xs font-medium text-amber-800 truncate">-</p>
+        </div>
+        <button type="button" id="btn-cancel-append" class="shrink-0 px-2.5 py-1 text-xs font-semibold bg-white border border-amber-300 text-amber-900 rounded-lg">
+          Batal
+        </button>
+      </div>
+
+      <!-- 1. ZONA KAMERA UTAMA (PALING ATAS / CAMERA-FIRST) -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">1. Ambil / Pilih Foto</span>
+          <span id="compression-badge" class="hidden text-[11px] font-mono font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+            Hemat 0%
+          </span>
+        </div>
+
+        <!-- Input File Tersembunyi -->
+        <input type="file" id="input-camera" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="input-gallery" accept="image/*" multiple class="hidden" />
+
+        <!-- Tombol Aksi Kamera & Galeri -->
+        <div class="grid grid-cols-5 gap-2.5">
+          <button
+            type="button"
+            id="btn-open-camera"
+            class="col-span-3 min-h-[54px] bg-blue-900 hover:bg-blue-800 active:scale-[0.98] text-white rounded-xl px-4 py-3 flex items-center justify-center gap-2.5 font-semibold text-sm shadow-xs transition-all"
+          >
+            <i data-lucide="camera" class="w-5 h-5 shrink-0"></i>
+            <span>Jepret Kamera</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-open-gallery"
+            class="col-span-2 min-h-[54px] bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-800 border border-slate-300 rounded-xl px-3 py-3 flex items-center justify-center gap-2 font-semibold text-xs transition-all"
+          >
+            <i data-lucide="images" class="w-4 h-4 shrink-0"></i>
+            <span>Galeri</span>
+          </button>
+        </div>
+
+        <!-- Antrean Thumbnail Foto Terkompresi -->
+        <div id="photo-queue-empty" class="border border-dashed border-slate-200 rounded-xl py-6 px-4 text-center">
+          <i data-lucide="image-plus" class="w-6 h-6 text-slate-400 mx-auto mb-1.5"></i>
+          <p class="text-xs font-medium text-slate-600">Belum ada foto dalam antrean</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Foto otomatis dikompresi ke ±200 KB sebelum dikirim</p>
+        </div>
+
+        <div id="photo-queue-wrapper" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span id="queue-count-label" class="font-semibold text-slate-700">0 foto siap unggah</span>
+            <button type="button" id="btn-clear-queue" class="text-red-600 hover:underline font-medium text-[11px]">
+              Hapus Semua
+            </button>
+          </div>
+          <div id="photo-queue-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+      </section>
+
+      <!-- 2. PENGATURAN DOKUMENTASI & WATERMARK (DI BAWAH KAMERA) -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">2. Detail Kegiatan & Watermark</span>
+          <span class="text-[11px] text-slate-400">Sinkron RKAS</span>
+        </div>
+
+        <!-- Jenis Dokumentasi: Kegiatan vs Barang -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            data-category="Kegiatan"
+            class="cat-btn active-cat py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+          >
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Kegiatan</span>
+          </button>
+          <button
+            type="button"
+            data-category="Barang"
+            class="cat-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
+          >
+            <i data-lucide="package" class="w-4 h-4"></i>
+            <span>Barang / Sarpras</span>
+          </button>
+        </div>
+
+        <!-- Pilihan Kegiatan dari Master RKAS -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="select-kegiatan" class="text-xs font-semibold text-slate-700">Nama Kegiatan / Belanja (RKAS)</label>
+            <button type="button" id="btn-toggle-custom-kegiatan" class="text-[11px] font-semibold text-blue-800 hover:underline">
+              + Kegiatan Baru
+            </button>
+          </div>
+
+          <select
+            id="select-kegiatan"
+            class="w-full min-h-[42px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-800"
+          >
+            <option value="">-- Memuat daftar kegiatan RKAS... --</option>
+          </select>
+
+          <input
+            type="text"
+            id="input-custom-kegiatan"
+            placeholder="Ketik nama kegiatan/belanja baru..."
+            class="hidden w-full min-h-[42px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-800"
+          />
+        </div>
+
+        <!-- Tag Kondisi Khusus Mode Barang / Sarpras -->
+        <div id="barang-tags-wrapper" class="hidden space-y-1.5">
+          <label class="block text-xs font-semibold text-slate-700">Label Jenis Bukti Barang</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" data-tag="Barang-Datang" class="tag-btn active-tag px-2.5 py-1.5 rounded-lg text-[11px] font-medium border">Barang Datang</button>
+            <button type="button" data-tag="Foto-Nota" class="tag-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600">Foto Nota / Faktur</button>
+            <button type="button" data-tag="Sebelum-0%" class="tag-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600">Sebelum (0%)</button>
+            <button type="button" data-tag="Sesudah-100%" class="tag-btn px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-600">Sesudah (100%)</button>
+          </div>
+        </div>
+
+        <!-- Tanggal & Keterangan Lokasi/Detail -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="input-tanggal" class="block text-xs font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input
+              type="date"
+              id="input-tanggal"
+              class="w-full min-h-[40px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-800"
+            />
+          </div>
+          <div>
+            <label for="input-keterangan" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Keterangan</label>
+            <input
+              type="text"
+              id="input-keterangan"
+              placeholder="Contoh: Ruang Kelas 5"
+              class="w-full min-h-[40px] px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-800"
+            />
+          </div>
+        </div>
+
+        <!-- Kontrol Centang Watermark Opsional -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Opsi Stempel Foto (Watermark)</span>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="chk-watermark-text" checked class="mt-0.5 w-4 h-4 rounded text-blue-900 focus:ring-blue-800" />
+            <div class="min-w-0">
+              <span class="block text-xs font-semibold text-slate-800">Stempel Info Kegiatan & Tanggal</span>
+              <span class="block text-[11px] text-slate-500">Mencetak nama sekolah, tahap BOSP, dan tanggal di bawah foto</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="chk-watermark-gps" checked class="mt-0.5 w-4 h-4 rounded text-blue-900 focus:ring-blue-800" />
+            <div class="min-w-0">
+              <span class="block text-xs font-semibold text-slate-800">Lokasi GPS & QR Code Google Maps</span>
+              <span id="gps-coord-preview" class="block text-[11px] font-mono text-slate-500 truncate">Mencari titik koordinat...</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Pratinjau Jalur Folder Tujuan -->
+        <div class="bg-slate-900 text-slate-200 rounded-xl p-3 space-y-1">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-wider text-slate-400">
+            <span>Tujuan Folder Google Drive</span>
+            <span class="text-emerald-400 font-semibold">Otomatis</span>
+          </div>
+          <p id="folder-path-preview" class="text-[11px] font-mono text-blue-200 break-all leading-relaxed">
+            Arsip_BOSP/2026/Tahap_1/Kegiatan/...
+          </p>
+        </div>
+      </section>
+
+      <!-- 3. IDENTITAS PENGUNGGAH (TERKUNCI DARI PIN) & SUMBER DANA -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Pengunggah Terverifikasi</span>
+            <p id="active-user-name" class="text-xs font-bold text-slate-900 truncate">-</p>
+            <p id="active-user-role" class="text-[11px] text-slate-500 truncate">-</p>
+          </div>
+          <button
+            type="button"
+            id="btn-logout-pin"
+            class="shrink-0 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-semibold text-slate-700 flex items-center gap-1"
+          >
+            <i data-lucide="log-out" class="w-3 h-3"></i>
+            <span>Ganti PIN</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Sumber Dana</label>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg">
+              <button type="button" data-sumber="Reguler" class="sumber-btn active-pill py-1.5 rounded-md text-[11px] font-semibold">Reguler</button>
+              <button type="button" data-sumber="Kinerja" class="sumber-btn py-1.5 rounded-md text-[11px] font-semibold text-slate-600">Kinerja</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tahap Anggaran</label>
+            <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg">
+              <button type="button" data-tahap="Tahap 1" class="tahap-btn active-pill py-1.5 rounded-md text-[11px] font-semibold">Tahap 1</button>
+              <button type="button" data-tahap="Tahap 2" class="tahap-btn py-1.5 rounded-md text-[11px] font-semibold text-slate-600">Tahap 2</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- =========================================================
+         TAB 2: CEK FOLDER & PROGRES KELENGKAPAN SPJ
+    ========================================================= -->
+    <main id="view-folders" class="hidden p-4 space-y-3 flex-1">
+      <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="search-folder-input"
+            placeholder="Cari nama kegiatan atau kode RKAS..."
+            class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-800"
+          />
+        </div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" data-filter="ALL" class="folder-filter-btn active-filter px-3 py-1.5 rounded-lg text-[11px] font-semibold shrink-0">Semua</button>
+          <button type="button" data-filter="Tahap 1" class="folder-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Tahap 1</button>
+          <button type="button" data-filter="Tahap 2" class="folder-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Tahap 2</button>
+          <button type="button" data-filter="Lengkap" class="folder-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Lengkap</button>
+          <button type="button" data-filter="Belum Lengkap" class="folder-filter-btn px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600 shrink-0">Belum Lengkap</button>
+        </div>
+      </div>
+
+      <!-- Daftar Folder Kegiatan -->
+      <div id="folder-list-container" class="space-y-2.5"></div>
+    </main>
+
+    <!-- =========================================================
+         TOMBOL UNGGAH MENGAMBANG DI BAGIAN BAWAH
+    ========================================================= -->
+    <div id="bottom-upload-bar" class="fixed bottom-0 left-0 right-0 z-30 max-w-md mx-auto bg-white/95 backdrop-blur border-t border-slate-200 px-4 py-3">
+      <button
+        type="button"
+        id="btn-submit-upload"
+        disabled
+        class="w-full min-h-[48px] bg-blue-900 disabled:bg-slate-300 disabled:text-slate-500 hover:bg-blue-800 active:scale-[0.99] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm"
+      >
+        <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+        <span id="btn-upload-label">Pilih Foto Terlebih Dahulu</span>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- =========================================================
+       MODAL PRATINJAU ISI FOLDER & TAMBAH FOTO SUSULAN
+  ========================================================= -->
+  <div id="modal-folder-detail" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[88vh] flex flex-col overflow-hidden shadow-xl">
+      <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span id="modal-folder-meta" class="text-[10px] font-mono uppercase text-blue-800 font-semibold">-</span>
+          <h3 id="modal-folder-title" class="text-sm font-bold text-slate-900 truncate">-</h3>
+        </div>
+        <button type="button" id="btn-close-folder-modal" class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600 shrink-0">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="modal-folder-body" class="p-4 overflow-y-auto flex-1 space-y-3">
+        <!-- Isi foto folder dirender lewat JS -->
+      </div>
+
+      <div class="p-3.5 border-t border-slate-200 bg-slate-50 flex items-center gap-2">
+        <a
+          id="btn-open-drive-external"
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 shrink-0"
+        >
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Drive</span>
+        </a>
+        <button
+          type="button"
+          id="btn-append-to-folder"
+          class="flex-1 py-2.5 px-4 rounded-xl bg-blue-900 text-white text-xs font-semibold flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+          <span>Tambah Foto ke Folder Ini</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PRATINJAU HASIL WATERMARK SATU FOTO
+  ========================================================= -->
+  <div id="modal-photo-preview" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex flex-col justify-between p-4">
+    <div class="flex items-center justify-between text-white">
+      <span id="preview-photo-info" class="text-xs font-mono">Pratinjau Hasil Kompresi</span>
+      <button type="button" id="btn-close-photo-preview" class="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="my-auto flex items-center justify-center overflow-hidden">
+      <img id="preview-photo-img" src="" alt="Pratinjau Foto" class="max-h-[75vh] max-w-full rounded-xl border border-white/20 object-contain" />
+    </div>
+    <p class="text-center text-[11px] text-slate-300">Tampilan ini adalah hasil akhir yang akan disimpan ke Google Drive</p>
+  </div>
+
+  <!-- Wadah Tersembunyi untuk Render QR Code -->
+  <div id="hidden-qrcode-box" class="hidden"></div>
+
+  <!-- =========================================================
+       MODUL JAVASCRIPT TERPISAH
+  ========================================================= -->
+  <script src="./js/config.js"></script>
+  <script src="./js/auth.js"></script>
+  <script src="./js/compressor.js"></script>
+  <script src="./js/camera.js"></script>
+  <script src="./js/gallery.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
