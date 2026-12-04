@@ -1,0 +1,17 @@
+// js/config.js
+
+const APP_CONFIG = {
+  // GANTI URL DI BAWAH INI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
+  GAS_WEB_APP_URL: 'https://script.google.com/macros/s/PASTE_DEPLOYMENT_ID_ANDA_DI_SINI/exec',
+
+  // Pengaturan Kompresi Gambar Client-Side
+  MAX_IMAGE_WIDTH: 1600,
+  JPEG_QUALITY: 0.78,
+
+  // Kunci Penyimpanan Lokal Browser
+  STORAGE_KEYS: {
+    SESSION_USER: 'sidokar_session_user_v2',
+    SCHOOL_CONFIG: 'sidokar_school_config_v2',
+    MASTER_CACHE: 'sidokar_master_cache_v2'
+  }
+};
