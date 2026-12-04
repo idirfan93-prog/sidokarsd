@@ -1,4 +1,5 @@
-const CACHE_NAME = 'sidokar-bosp-v2.1';
+const CACHE_NAME = 'sidokar-bosp-v2.2';
+
 const APP_SHELL = [
   './',
   './index.html',
