@@ -312,12 +312,81 @@ const FolderGalleryManager = {
     }
   },
 
-  deleteCurrentLightboxPhoto() {
+    deleteCurrentLightboxPhoto() {
     const photo = this.currentFolderPhotos[this.lightboxIndex];
     if (photo) {
       this.deletePhoto(photo.id);
     }
   },
+
+  async downloadSinglePhoto(photo) {
+    if (!photo) return;
+    const directImageUrl = `https://lh3.googleusercontent.com/d/${photo.id}=w1600`;
+
+    try {
+      const response = await fetch(directImageUrl);
+      if (!response.ok) throw new Error('Gagal mengambil file gambar');
+      const blob = await response.blob();
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = photo.name || `SiDokar_${photo.id}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    } catch (e) {
+      window.open(`https://drive.google.com/uc?export=download&id=${photo.id}`, '_blank');
+    }
+  },
+
+  downloadCurrentLightboxPhoto() {
+    const photo = this.currentFolderPhotos[this.lightboxIndex];
+    if (photo) {
+      if (typeof App !== 'undefined' && App.showToast) {
+        App.showToast('Mengunduh foto ke galeri HP...');
+      }
+      this.downloadSinglePhoto(photo);
+    }
+  },
+
+  async downloadAllFolderPhotos() {
+    if (!this.currentFolderPhotos || this.currentFolderPhotos.length === 0) {
+      if (typeof App !== 'undefined' && App.showToast) {
+        App.showToast('Tidak ada foto di dalam folder ini untuk diunduh', true);
+      }
+      return;
+    }
+
+    const btn = document.getElementById('btn-download-all-folder');
+    const origHtml = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = `<span>Mengunduh...</span>`;
+    }
+
+    if (typeof App !== 'undefined' && App.showToast) {
+      App.showToast(`Mengunduh ${this.currentFolderPhotos.length} foto ke galeri HP...`);
+    }
+
+    try {
+      for (let i = 0; i < this.currentFolderPhotos.length; i++) {
+        await this.downloadSinglePhoto(this.currentFolderPhotos[i]);
+        if (i < this.currentFolderPhotos.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 450));
+        }
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+  },
+
 
   async deletePhoto(fileId) {
     const photo = this.currentFolderPhotos.find(p => p.id === fileId);
