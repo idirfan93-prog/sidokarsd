@@ -206,7 +206,6 @@ const App = {
       barangWrapper.classList.remove('hidden');
     } else {
       barangWrapper.classList.add('hidden');
-      document.getElementById('chk-watermark-text').checked = true;
     }
 
     this.populateKegiatanDropdown();
@@ -473,9 +472,6 @@ const App = {
         });
         btn.classList.add('active-tag');
         btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-600');
-
-        const chkText = document.getElementById('chk-watermark-text');
-        chkText.checked = btn.dataset.tag !== 'Foto-Nota';
       });
     });
 
