@@ -164,22 +164,44 @@ const FolderGalleryManager = {
         return;
       }
 
-            this.currentFolderPhotos = data.photos;
+                  this.currentFolderPhotos = data.photos;
       item.fotoTerkumpul = data.photos.length;
       item.statusSpj = item.fotoTerkumpul >= item.targetFoto && item.targetFoto > 0 ? 'Lengkap' : 'Belum Lengkap';
       this.renderList();
+      this.renderFolderGrid();
+    } catch (err) {
+      bodyEl.innerHTML = `<p class="text-xs text-center text-red-600 py-6">Gagal memuat isi folder: ${err.message}</p>`;
+    }
+  },
 
+  renderFolderGrid() {
+    const bodyEl = document.getElementById('modal-folder-body');
+    if (!bodyEl) return;
+
+    if (!this.currentFolderPhotos || this.currentFolderPhotos.length === 0) {
       bodyEl.innerHTML = `
-        <div class="grid grid-cols-2 gap-2.5">
-          ${data.photos
-            .map(
-              (p, idx) => `
+        <div class="py-10 text-center">
+          <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+          <p class="text-xs font-semibold text-slate-700">Semua foto di folder ini telah dihapus</p>
+          <p class="text-[11px] text-slate-400 mt-1">Klik tombol di bawah untuk mengambil foto baru.</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    bodyEl.innerHTML = `
+      <div class="grid grid-cols-2 gap-2.5">
+        ${this.currentFolderPhotos
+          .map(
+            (p, idx) => `
+            <div class="relative group border border-slate-200 hover:border-blue-400 rounded-xl overflow-hidden bg-slate-50 transition-all">
               <button
                 type="button"
                 onclick="FolderGalleryManager.openLightbox(${idx})"
-                class="text-left block group border border-slate-200 hover:border-blue-400 rounded-xl overflow-hidden bg-slate-50 transition-all"
+                class="w-full text-left block"
               >
-                <div class="aspect-video bg-slate-200 overflow-hidden relative">
+                <div class="aspect-video bg-slate-200 overflow-hidden">
                   <img src="${p.thumbnailUrl}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                 </div>
                 <div class="p-2">
@@ -187,14 +209,22 @@ const FolderGalleryManager = {
                   <p class="text-[10px] text-slate-400 mt-0.5">${p.sizeKb} KB • ${p.createdAt}</p>
                 </div>
               </button>
-            `
-            )
-            .join('')}
-        </div>
-      `;
-    } catch (err) {
-      bodyEl.innerHTML = `<p class="text-xs text-center text-red-600 py-6">Gagal memuat isi folder: ${err.message}</p>`;
-    }
+              <button
+                type="button"
+                onclick="FolderGalleryManager.deletePhoto('${p.id}')"
+                title="Hapus foto"
+                class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600/90 hover:bg-red-600 active:scale-95 text-white flex items-center justify-center shadow"
+              >
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `
+          )
+          .join('')}
+      </div>
+    `;
+
+    if (window.lucide) lucide.createIcons();
   },
 
   openLightbox(index) {
@@ -222,7 +252,6 @@ const FolderGalleryManager = {
     document.getElementById('lightbox-counter').textContent = `Foto ${this.lightboxIndex + 1} dari ${total}`;
     document.getElementById('lightbox-filename').textContent = photo.name;
     document.getElementById('lightbox-meta').textContent = `${photo.sizeKb} KB • Diunggah ${photo.createdAt}`;
-    document.getElementById('lightbox-drive-link').href = photo.viewUrl;
 
     const prevBtn = document.getElementById('btn-lightbox-prev');
     const nextBtn = document.getElementById('btn-lightbox-next');
@@ -233,5 +262,83 @@ const FolderGalleryManager = {
       prevBtn.classList.remove('hidden');
       nextBtn.classList.remove('hidden');
     }
+  },
+
+  deleteCurrentLightboxPhoto() {
+    const photo = this.currentFolderPhotos[this.lightboxIndex];
+    if (photo) {
+      this.deletePhoto(photo.id);
+    }
+  },
+
+  async deletePhoto(fileId) {
+    const photo = this.currentFolderPhotos.find(p => p.id === fileId);
+    if (!photo) return;
+
+    if (!confirm(`Hapus foto "${photo.name}" dari Google Drive dan log SPJ?`)) {
+      return;
+    }
+
+    const delBtn = document.getElementById('btn-lightbox-delete');
+    const originalBtnHtml = delBtn ? delBtn.innerHTML : '';
+    if (delBtn) {
+      delBtn.disabled = true;
+      delBtn.innerHTML = `<span>Menghapus...</span>`;
+    }
+
+    try {
+      const user = AuthManager.getSessionUser();
+      const item = this.selectedFolderItem;
+
+      const response = await fetch(APP_CONFIG.GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'deletePhoto',
+          pin: user.pin,
+          fileId: fileId,
+          folderId: item ? item.folderId : '',
+          rowIndex: item ? item.rowIndex : 0,
+          targetFoto: item ? item.targetFoto : 0
+        })
+      });
+
+      const result = await response.json();
+      if (result.status !== 'success') {
+        throw new Error(result.message || 'Gagal menghapus foto.');
+      }
+
+      this.currentFolderPhotos = this.currentFolderPhotos.filter(p => p.id !== fileId);
+
+      if (item) {
+        item.fotoTerkumpul = this.currentFolderPhotos.length;
+        item.statusSpj = item.fotoTerkumpul >= item.targetFoto && item.targetFoto > 0 ? 'Lengkap' : 'Belum Lengkap';
+        AuthManager.saveSession(user, null, this.masterList);
+      }
+
+      this.renderList();
+      this.renderFolderGrid();
+
+      const lightboxModal = document.getElementById('modal-gallery-lightbox');
+      if (!lightboxModal.classList.contains('hidden')) {
+        if (this.currentFolderPhotos.length === 0) {
+          lightboxModal.classList.add('hidden');
+        } else {
+          if (this.lightboxIndex >= this.currentFolderPhotos.length) {
+            this.lightboxIndex = this.currentFolderPhotos.length - 1;
+          }
+          this.updateLightboxView();
+        }
+      }
+    } catch (err) {
+      alert('Gagal menghapus foto: ' + err.message);
+    } finally {
+      if (delBtn) {
+        delBtn.disabled = false;
+        delBtn.innerHTML = originalBtnHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
   }
 };
+
