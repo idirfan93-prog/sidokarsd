@@ -487,9 +487,14 @@ const App = {
       e.target.value = '';
     });
 
+        document.getElementById('btn-download-queue').addEventListener('click', () => {
+      CameraQueueManager.downloadAllToGallery();
+    });
+
     document.getElementById('btn-clear-queue').addEventListener('click', () => {
       CameraQueueManager.clear();
     });
+
 
     // Pilihan Kategori Kegiatan vs Barang
     document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -552,9 +557,12 @@ const App = {
       btn.addEventListener('click', () => FolderGalleryManager.setFilter(btn.dataset.filter));
     });
 
-    // Modal Folder & Tambah Foto Susulan
+        // Modal Folder & Tambah Foto Susulan
     document.getElementById('btn-close-folder-modal').addEventListener('click', () => {
       document.getElementById('modal-folder-detail').classList.add('hidden');
+    });
+    document.getElementById('btn-download-all-folder').addEventListener('click', () => {
+      FolderGalleryManager.downloadAllFolderPhotos();
     });
     document.getElementById('btn-append-to-folder').addEventListener('click', () => {
       if (FolderGalleryManager.selectedFolderItem) {
@@ -563,18 +571,22 @@ const App = {
     });
     document.getElementById('btn-cancel-append').addEventListener('click', () => this.clearAppendMode());
 
-        // Modal Pratinjau Foto
+    // Modal Pratinjau Foto
     document.getElementById('btn-close-photo-preview').addEventListener('click', () => {
       document.getElementById('modal-photo-preview').classList.add('hidden');
     });
 
-        // Modal Lightbox Galeri Folder
+    // Modal Lightbox Galeri Folder
     document.getElementById('btn-close-lightbox').addEventListener('click', () => {
       document.getElementById('modal-gallery-lightbox').classList.add('hidden');
+    });
+    document.getElementById('btn-lightbox-download').addEventListener('click', () => {
+      FolderGalleryManager.downloadCurrentLightboxPhoto();
     });
     document.getElementById('btn-lightbox-delete').addEventListener('click', () => {
       FolderGalleryManager.deleteCurrentLightboxPhoto();
     });
+
     document.getElementById('btn-lightbox-prev').addEventListener('click', () => {
       FolderGalleryManager.stepLightbox(-1);
     });
