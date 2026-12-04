@@ -1,0 +1,187 @@
+// js/gallery.js
+
+const FolderGalleryManager = {
+  masterList: [],
+  activeFilter: 'ALL',
+  searchQuery: '',
+  selectedFolderItem: null,
+
+  setMasterList(list) {
+    this.masterList = Array.isArray(list) ? list : [];
+    this.renderList();
+  },
+
+  setFilter(filterValue) {
+    this.activeFilter = filterValue;
+    document.querySelectorAll('.folder-filter-btn').forEach(btn => {
+      if (btn.dataset.filter === filterValue) {
+        btn.classList.add('active-filter');
+        btn.classList.remove('bg-slate-100', 'text-slate-600');
+      } else {
+        btn.classList.remove('active-filter');
+        btn.classList.add('bg-slate-100', 'text-slate-600');
+      }
+    });
+    this.renderList();
+  },
+
+  setSearch(query) {
+    this.searchQuery = String(query || '').toLowerCase().trim();
+    this.renderList();
+  },
+
+  renderList() {
+    const container = document.getElementById('folder-list-container');
+    if (!container) return;
+
+    const filtered = this.masterList.filter(item => {
+      const matchSearch =
+        !this.searchQuery ||
+        item.namaKegiatan.toLowerCase().includes(this.searchQuery) ||
+        item.kodeRkas.toLowerCase().includes(this.searchQuery);
+
+      if (!matchSearch) return false;
+
+      if (this.activeFilter === 'ALL') return true;
+      if (this.activeFilter === 'Tahap 1' || this.activeFilter === 'Tahap 2') {
+        return item.tahap === this.activeFilter;
+      }
+      return item.statusSpj === this.activeFilter;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-8 text-center">
+          <i data-lucide="folder-open" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+          <p class="text-xs font-semibold text-slate-700">Tidak ada kegiatan ditemukan</p>
+          <p class="text-[11px] text-slate-400 mt-1">Pastikan daftar kegiatan sudah diisi di sheet Master_Kegiatan</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    container.innerHTML = filtered
+      .map(item => {
+        const isComplete = item.statusSpj === 'Lengkap';
+        const badgeClass = isComplete
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : item.fotoTerkumpul > 0
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-slate-100 text-slate-500 border-slate-200';
+
+        return `
+          <div
+            onclick="FolderGalleryManager.openFolderModal(${item.rowIndex})"
+            class="bg-white border border-slate-200 hover:border-blue-300 rounded-2xl p-3.5 cursor-pointer transition-all space-y-2"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[10px] font-mono text-slate-500">
+                  <span>${item.kodeRkas || 'RKAS'}</span>
+                  <span>•</span>
+                  <span>${item.tahap}</span>
+                  <span>•</span>
+                  <span>${item.kategori}</span>
+                </div>
+                <h3 class="text-xs font-semibold text-slate-900 mt-0.5 line-clamp-2">${item.namaKegiatan}</h3>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold border ${badgeClass}">
+                ${item.fotoTerkumpul}/${item.targetFoto} Foto
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between pt-1.5 border-t border-slate-100 text-[11px] text-slate-500">
+              <span>${item.folderId ? 'Folder Drive tersedia' : 'Belum ada folder di Drive'}</span>
+              <span class="text-blue-800 font-semibold flex items-center gap-0.5">
+                <span>Buka</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </span>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    if (window.lucide) lucide.createIcons();
+  },
+
+  async openFolderModal(rowIndex) {
+    const item = this.masterList.find(m => m.rowIndex === rowIndex);
+    if (!item) return;
+
+    this.selectedFolderItem = item;
+    const modal = document.getElementById('modal-folder-detail');
+    const metaEl = document.getElementById('modal-folder-meta');
+    const titleEl = document.getElementById('modal-folder-title');
+    const bodyEl = document.getElementById('modal-folder-body');
+    const driveBtn = document.getElementById('btn-open-drive-external');
+
+    metaEl.textContent = `${item.kodeRkas} • ${item.tahap} • ${item.kategori}`;
+    titleEl.textContent = item.namaKegiatan;
+
+    if (item.linkFolder) {
+      driveBtn.href = item.linkFolder;
+      driveBtn.classList.remove('pointer-events-none', 'opacity-40');
+    } else {
+      driveBtn.href = '#';
+      driveBtn.classList.add('pointer-events-none', 'opacity-40');
+    }
+
+    modal.classList.remove('hidden');
+
+    if (!item.folderId) {
+      bodyEl.innerHTML = `
+        <div class="py-10 text-center">
+          <i data-lucide="folder-plus" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+          <p class="text-xs font-semibold text-slate-700">Belum ada foto yang diunggah</p>
+          <p class="text-[11px] text-slate-400 mt-1">Klik tombol di bawah untuk langsung memotret dokumentasi kegiatan ini.</p>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+
+    // Skeleton loading saat mengambil foto dari Google Drive
+    bodyEl.innerHTML = `
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="aspect-video rounded-xl bg-slate-200 animate-pulse"></div>
+        <div class="aspect-video rounded-xl bg-slate-200 animate-pulse"></div>
+      </div>
+    `;
+
+    try {
+      const user = AuthManager.getSessionUser();
+      const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=getFolderPhotos&pin=${encodeURIComponent(user.pin)}&folderId=${encodeURIComponent(item.folderId)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.status !== 'success' || !data.photos || data.photos.length === 0) {
+        bodyEl.innerHTML = `<p class="text-xs text-center text-slate-500 py-8">Folder kosong atau foto belum terbaca.</p>`;
+        return;
+      }
+
+      bodyEl.innerHTML = `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${data.photos
+            .map(
+              p => `
+              <a href="${p.viewUrl}" target="_blank" rel="noopener" class="block group border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                <div class="aspect-video bg-slate-200 overflow-hidden">
+                  <img src="${p.thumbnailUrl}" alt="${p.name}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                </div>
+                <div class="p-2">
+                  <p class="text-[10px] font-mono text-slate-700 truncate">${p.name}</p>
+                  <p class="text-[10px] text-slate-400 mt-0.5">${p.sizeKb} KB • ${p.createdAt}</p>
+                </div>
+              </a>
+            `
+            )
+            .join('')}
+        </div>
+      `;
+    } catch (err) {
+      bodyEl.innerHTML = `<p class="text-xs text-center text-red-600 py-6">Gagal memuat isi folder: ${err.message}</p>`;
+    }
+  }
+};
