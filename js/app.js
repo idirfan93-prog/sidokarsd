@@ -18,11 +18,14 @@ const App = {
     this.setDefaultDate();
     this.detectAutoTahap();
 
-    const savedUser = AuthManager.getSessionUser();
+        const savedUser = AuthManager.getSessionUser();
     if (savedUser) {
       this.enterMainApp(savedUser, AuthManager.getCachedSchoolConfig(), AuthManager.getCachedMasterList());
-      this.refreshMasterFromServer(false);
+      if (!AuthManager.isMasterCacheFresh()) {
+        this.refreshMasterFromServer(false);
+      }
     }
+
 
     if (window.lucide) lucide.createIcons();
   },
@@ -98,10 +101,14 @@ const App = {
     const user = AuthManager.getSessionUser();
     if (!user) return;
 
-    const syncIcon = document.querySelector('#btn-sync-master i');
-    if (showSpin && syncIcon) syncIcon.classList.add('is-spinning');
+        const syncIcon = document.querySelector('#btn-sync-master i');
+    if (showSpin) {
+      if (syncIcon) syncIcon.classList.add('is-spinning');
+      FolderGalleryManager.clearAllFolderCache();
+    }
 
     try {
+
       const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=getInitData&pin=${encodeURIComponent(user.pin)}`;
       const res = await fetch(url);
       const data = await res.json();
@@ -364,12 +371,14 @@ const App = {
       }
     }
 
-    if (successCount === photos.length) {
+        if (successCount === photos.length) {
       CameraQueueManager.clear();
       this.clearAppendMode();
+      FolderGalleryManager.clearAllFolderCache();
       await this.refreshMasterFromServer(true);
       alert(`Berhasil mengunggah ${successCount} foto dokumentasi ke Google Drive.`);
-    } else {
+    }
+ else {
       uploadBtn.disabled = false;
       uploadLabel.textContent = `Coba Unggah Ulang (${photos.length - successCount} tersisa)`;
     }
