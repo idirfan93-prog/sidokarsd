@@ -466,17 +466,15 @@
         <span id="lightbox-counter" class="text-[11px] font-mono text-blue-300">1 / 1</span>
         <p id="lightbox-filename" class="text-xs font-mono text-slate-200 truncate">-</p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <a
-          id="lightbox-drive-link"
-          href="#"
-          target="_blank"
-          rel="noopener"
-          title="Buka di Google Drive"
-          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white"
+            <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="btn-lightbox-delete"
+          class="h-9 px-3 rounded-full bg-red-600/90 hover:bg-red-600 active:scale-95 flex items-center justify-center gap-1.5 text-white text-xs font-semibold"
         >
-          <i data-lucide="external-link" class="w-4 h-4"></i>
-        </a>
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Hapus</span>
+        </button>
         <button
           type="button"
           id="btn-close-lightbox"
@@ -485,6 +483,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+
     </div>
 
     <div class="relative my-auto flex items-center justify-center overflow-hidden">
