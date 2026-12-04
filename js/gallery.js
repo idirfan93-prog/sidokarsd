@@ -8,6 +8,43 @@ const FolderGalleryManager = {
   currentFolderPhotos: [],
   lightboxIndex: 0,
 
+  getCachedFolderPhotos(folderId) {
+    if (!folderId) return null;
+    try {
+      const raw = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.FOLDER_SESSION_CACHE);
+      const cacheMap = raw ? JSON.parse(raw) : {};
+      const entry = cacheMap[folderId];
+      if (!entry) return null;
+
+      if (Date.now() - entry.fetchedAt > APP_CONFIG.CACHE_TTL_MS) {
+        delete cacheMap[folderId];
+        sessionStorage.setItem(APP_CONFIG.STORAGE_KEYS.FOLDER_SESSION_CACHE, JSON.stringify(cacheMap));
+        return null;
+      }
+      return entry.photos;
+    } catch (e) {
+      return null;
+    }
+  },
+
+  setCachedFolderPhotos(folderId, photos) {
+    if (!folderId) return;
+    try {
+      const raw = sessionStorage.getItem(APP_CONFIG.STORAGE_KEYS.FOLDER_SESSION_CACHE);
+      const cacheMap = raw ? JSON.parse(raw) : {};
+      cacheMap[folderId] = {
+        photos: photos,
+        fetchedAt: Date.now()
+      };
+      sessionStorage.setItem(APP_CONFIG.STORAGE_KEYS.FOLDER_SESSION_CACHE, JSON.stringify(cacheMap));
+    } catch (e) {}
+  },
+
+  clearAllFolderCache() {
+    sessionStorage.removeItem(APP_CONFIG.STORAGE_KEYS.FOLDER_SESSION_CACHE);
+  },
+
+
 
   setMasterList(list) {
     this.masterList = Array.isArray(list) ? list : [];
@@ -145,7 +182,14 @@ const FolderGalleryManager = {
       return;
     }
 
-    // Skeleton loading saat mengambil foto dari Google Drive
+        const cachedPhotos = this.getCachedFolderPhotos(item.folderId);
+    if (cachedPhotos) {
+      this.currentFolderPhotos = cachedPhotos;
+      this.renderFolderGrid();
+      return;
+    }
+
+    // Skeleton loading hanya tampil jika cache belum ada atau sudah lewat 5 menit
     bodyEl.innerHTML = `
       <div class="grid grid-cols-2 gap-2.5">
         <div class="aspect-video rounded-xl bg-slate-200 animate-pulse"></div>
@@ -160,11 +204,14 @@ const FolderGalleryManager = {
       const data = await res.json();
 
       if (data.status !== 'success' || !data.photos || data.photos.length === 0) {
-        bodyEl.innerHTML = `<p class="text-xs text-center text-slate-500 py-8">Folder kosong atau foto belum terbaca.</p>`;
+        this.setCachedFolderPhotos(item.folderId, []);
+        this.currentFolderPhotos = [];
+        this.renderFolderGrid();
         return;
       }
 
-                  this.currentFolderPhotos = data.photos;
+      this.setCachedFolderPhotos(item.folderId, data.photos);
+      this.currentFolderPhotos = data.photos;
       item.fotoTerkumpul = data.photos.length;
       item.statusSpj = item.fotoTerkumpul >= item.targetFoto && item.targetFoto > 0 ? 'Lengkap' : 'Belum Lengkap';
       this.renderList();
@@ -173,6 +220,7 @@ const FolderGalleryManager = {
       bodyEl.innerHTML = `<p class="text-xs text-center text-red-600 py-6">Gagal memuat isi folder: ${err.message}</p>`;
     }
   },
+
 
   renderFolderGrid() {
     const bodyEl = document.getElementById('modal-folder-body');
@@ -308,13 +356,15 @@ const FolderGalleryManager = {
         throw new Error(result.message || 'Gagal menghapus foto.');
       }
 
-      this.currentFolderPhotos = this.currentFolderPhotos.filter(p => p.id !== fileId);
+            this.currentFolderPhotos = this.currentFolderPhotos.filter(p => p.id !== fileId);
 
       if (item) {
+        this.setCachedFolderPhotos(item.folderId, this.currentFolderPhotos);
         item.fotoTerkumpul = this.currentFolderPhotos.length;
         item.statusSpj = item.fotoTerkumpul >= item.targetFoto && item.targetFoto > 0 ? 'Lengkap' : 'Belum Lengkap';
         AuthManager.saveSession(user, null, this.masterList);
       }
+
 
       this.renderList();
       this.renderFolderGrid();
